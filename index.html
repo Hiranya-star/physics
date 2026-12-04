@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Virtual Vector & Resultant Lab - Fisika SMA Kelas 10</title>
+  <title>Virtual Projectile Motion Lab - Fisika SMA Kelas 10</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -19,15 +19,15 @@
 
     /* ================= SIDEBAR KIRI ================= */
     #sidebar {
-      width: 350px;
-      min-width: 320px;
+      width: 355px;
+      min-width: 325px;
       height: 100vh;
       background: #0f172a;
       border-right: 1px solid rgba(56, 189, 248, 0.25);
       display: flex;
       flex-direction: column;
-      padding: 12px 14px;
-      gap: 9px;
+      padding: 11px 13px;
+      gap: 8px;
       overflow-y: auto;
       z-index: 20;
     }
@@ -39,11 +39,11 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-      padding-bottom: 7px;
+      padding-bottom: 6px;
     }
-    .brand h1 { font-size: 15.5px; color: #38bdf8; }
+    .brand h1 { font-size: 15px; color: #38bdf8; }
     .brand span {
-      font-size: 10.5px;
+      font-size: 10px;
       background: rgba(56, 189, 248, 0.15);
       color: #38bdf8;
       padding: 2px 8px;
@@ -55,16 +55,16 @@
     .section-box {
       background: rgba(30, 41, 59, 0.55);
       border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 10px;
-      padding: 9px 10px;
+      border-radius: 9px;
+      padding: 8px 10px;
     }
     .section-title {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       color: #94a3b8;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -89,35 +89,33 @@
     .ui-btn.green-active { background: #059669; border-color: #34d399; color: #fff; }
     .ui-btn.amber-active { background: #d97706; border-color: #fbbf24; color: #fff; }
 
-    /* Panel Kalkulasi Fisika Real-Time */
-    .math-grid {
+    input[type="range"] { width: 100%; accent-color: #38bdf8; cursor: pointer; margin: 2px 0 6px 0; }
+
+    /* Grid Data Kinematika */
+    .kin-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      font-size: 11.5px;
+      font-size: 11px;
     }
-    .math-card {
+    .kin-card {
       background: rgba(15, 23, 42, 0.85);
       padding: 6px 8px;
       border-radius: 7px;
       border-left: 3px solid #38bdf8;
     }
-    .math-card.f2 { border-left-color: #34d399; }
-    .math-card.angle { border-left-color: #fbbf24; }
-    .math-card.res {
-      grid-column: span 2;
-      border-left-color: #f43f5e;
-      background: rgba(244, 63, 94, 0.12);
-    }
-    .math-label { font-size: 10px; color: #94a3b8; }
-    .math-val { font-size: 13px; font-weight: 700; color: #f8fafc; margin-top: 1px; }
+    .kin-card.hmax { border-left-color: #34d399; }
+    .kin-card.xmax { border-left-color: #fbbf24; }
+    .kin-card.time { border-left-color: #c084fc; }
+    .kin-label { font-size: 9.5px; color: #94a3b8; }
+    .kin-val { font-size: 12.5px; font-weight: 700; color: #f8fafc; margin-top: 1px; }
 
     .formula-box {
       font-family: 'Courier New', monospace;
-      font-size: 11px;
+      font-size: 10.5px;
       color: #fbbf24;
       background: rgba(15, 23, 42, 0.9);
-      padding: 7px 8px;
+      padding: 6px 8px;
       border-radius: 6px;
       line-height: 1.45;
     }
@@ -129,13 +127,13 @@
       height: 100vh;
       overflow: hidden;
     }
-    canvas#vecCanvas {
+    canvas#projCanvas {
       display: block;
       width: 100%;
       height: 100%;
       cursor: grab;
     }
-    canvas#vecCanvas:active { cursor: grabbing; }
+    canvas#projCanvas:active { cursor: grabbing; }
 
     /* HUD Atas */
     #top-hud {
@@ -155,7 +153,7 @@
       border: 1px solid rgba(56, 189, 248, 0.4);
       padding: 7px 14px;
       border-radius: 99px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       backdrop-filter: blur(6px);
       display: flex;
@@ -173,13 +171,13 @@
       background: rgba(15, 23, 42, 0.94);
       border: 2px solid #38bdf8;
       border-radius: 12px;
-      padding: 11px 15px;
+      padding: 10px 14px;
       backdrop-filter: blur(10px);
       z-index: 10;
       box-shadow: 0 8px 25px rgba(0, 0, 0, 0.55);
     }
-    #physics-feedback h3 { font-size: 14px; color: #38bdf8; margin-bottom: 3px; }
-    #physics-feedback p { font-size: 12px; color: #e2e8f0; line-height: 1.42; }
+    #physics-feedback h3 { font-size: 13.5px; color: #38bdf8; margin-bottom: 2px; }
+    #physics-feedback p { font-size: 11.5px; color: #e2e8f0; line-height: 1.4; }
 
     /* Preview Webcam */
     #cam-box {
@@ -224,7 +222,7 @@
   <!-- ================= SIDEBAR ================= -->
   <aside id="sidebar">
     <div class="brand">
-      <h1>📐 Lab Vektor Gaya</h1>
+      <h1>🚀 Lab Gerak Parabola</h1>
       <span>Fisika Kelas 10</span>
     </div>
 
@@ -232,68 +230,81 @@
     <div class="section-box">
       <div class="section-title">1. Mode Praktikum</div>
       <div class="btn-row">
-        <button class="ui-btn green-active" id="mode-learn" onclick="setMode('learn')">📖 Mode Belajar</button>
+        <button class="ui-btn green-active" id="mode-learn" onclick="setMode('learn')">📖 Eksplorasi</button>
         <button class="ui-btn" id="mode-target" onclick="setMode('target')">🎯 Tantangan Target</button>
       </div>
     </div>
 
-    <!-- 2. Metode Penjumlahan Vektor -->
+    <!-- 2. Parameter Tembakan Manual -->
     <div class="section-box">
-      <div class="section-title">2. Metode Visualisasi</div>
+      <div class="section-title">
+        <span>2. Parameter Tembakan</span>
+        <span style="color:#fbbf24;" id="param-badge">v₀ = 25 m/s | θ = 45°</span>
+      </div>
+      <div class="section-title" style="margin-bottom:1px; color:#cbd5e1;">
+        <span>Kecepatan Awal (v₀)</span><span id="v0-text">25 m/s</span>
+      </div>
+      <input type="range" id="v0-slider" min="5" max="40" value="25" oninput="updateSliders()">
+
+      <div class="section-title" style="margin-bottom:1px; color:#cbd5e1;">
+        <span>Sudut Elevasi (θ)</span><span id="angle-text">45°</span>
+      </div>
+      <input type="range" id="angle-slider" min="5" max="85" value="45" oninput="updateSliders()">
+
       <div class="btn-row">
-        <button class="ui-btn active" id="met-para" onclick="setMethod('parallelogram')">📐 Jajargenjang</button>
-        <button class="ui-btn" id="met-poly" onclick="setMethod('polygon')">🔗 Poligon (Segitiga)</button>
-      </div>
-      <div class="btn-row" style="margin-top: 5px;">
-        <button class="ui-btn" id="btn-comp" onclick="toggleComponents()">📊 Komponen Sumbu X & Y: MATI</button>
+        <button class="ui-btn amber-active" onclick="fireProjectile()">🔥 Tembakkan Peluru!</button>
+        <button class="ui-btn" onclick="clearTrails()">🧹 Hapus Jejak</button>
       </div>
     </div>
 
-    <!-- 3. Kasus Khusus Sudut Istimewa -->
+    <!-- 3. Gravitasi & Visualisasi Vektor -->
     <div class="section-box">
-      <div class="section-title">3. Uji Kasus Khusus (Preset)</div>
+      <div class="section-title">3. Lingkungan Gravitasi (g) & Vektor</div>
+      <div class="btn-row" style="margin-bottom: 5px;">
+        <button class="ui-btn active" id="g-earth" onclick="setGravity(9.8, 'Bumi')">🌍 Bumi (9.8)</button>
+        <button class="ui-btn" id="g-moon" onclick="setGravity(1.6, 'Bulan')">🌕 Bulan (1.6)</button>
+        <button class="ui-btn" id="g-mars" onclick="setGravity(3.7, 'Mars')">🔴 Mars (3.7)</button>
+      </div>
       <div class="btn-row">
-        <button class="ui-btn" onclick="applyPreset('same')">➡️ Searah (0°)</button>
-        <button class="ui-btn" onclick="applyPreset('perp')">📐 Siku-Siku (90°)</button>
-        <button class="ui-btn" onclick="applyPreset('opp')">↔️ Berlawanan (180°)</button>
+        <button class="ui-btn active" id="btn-vec" onclick="toggleVectors()">↗️ Vektor Kecepatan (vx, vy): AKTIF</button>
       </div>
     </div>
 
-    <!-- 4. Data Kalkulasi Real-Time -->
+    <!-- 4. Hasil Analisis Kinematika -->
     <div class="section-box">
-      <div class="section-title">4. Data Pengukuran Vektor</div>
-      <div class="math-grid">
-        <div class="math-card">
-          <div class="math-label">Vektor Gaya 1 (F₁)</div>
-          <div class="math-val" id="val-f1" style="color:#38bdf8;">8.0 N (90°)</div>
+      <div class="section-title">4. Perhitungan Teoritis Lintasan</div>
+      <div class="kin-grid">
+        <div class="kin-card">
+          <div class="kin-label">Komponen Awal</div>
+          <div class="kin-val" id="val-v0xy">vx: 17.7 | vy: 17.7</div>
         </div>
-        <div class="math-card f2">
-          <div class="math-label">Vektor Gaya 2 (F₂)</div>
-          <div class="math-val" id="val-f2" style="color:#34d399;">6.0 N (0°)</div>
+        <div class="kin-card time">
+          <div class="kin-label">Waktu Terbang (t_total)</div>
+          <div class="kin-val" id="val-ttotal" style="color:#c084fc;">3.61 s</div>
         </div>
-        <div class="math-card angle">
-          <div class="math-label">Sudut Apit (α)</div>
-          <div class="math-val" id="val-alpha" style="color:#fbbf24;">90.0°</div>
+        <div class="kin-card hmax">
+          <div class="kin-label">Tinggi Maksimum (h_maks)</div>
+          <div class="kin-val" id="val-hmax" style="color:#34d399;">15.94 m</div>
         </div>
-        <div class="math-card angle">
-          <div class="math-label">Komponen Resultan</div>
-          <div class="math-val" id="val-comp">Rx: 6.0 | Ry: 8.0</div>
-        </div>
-        <div class="math-card res">
-          <div class="math-label">Besar & Arah Resultan (R = F₁ + F₂)</div>
-          <div class="math-val" id="val-res" style="color:#fb7185; font-size: 14px;">R = 10.0 N (arah 53.1°)</div>
+        <div class="kin-card xmax">
+          <div class="kin-label">Jarak Terjauh (x_maks)</div>
+          <div class="kin-val" id="val-xmax" style="color:#fbbf24;">63.78 m</div>
         </div>
       </div>
     </div>
 
-    <!-- 5. Rumus Fisika -->
-    <div class="section-box">
-      <div class="section-title">5. Persamaan Analitis Vektor</div>
-      <div class="formula-box" id="formula-live">
-        R = √(F₁² + F₂² + 2·F₁·F₂·cos α)<br>
-        R = √(8.0² + 6.0² + 2·8.0·6.0·cos 90°)<br>
-        R = 10.00 Newton
+    <!-- 5. Rumus Fisika & Log Praktikum -->
+    <div class="section-box" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <div class="section-title">5. Persamaan Gerak Parabola</div>
+        <div class="formula-box">
+          • Sumbu X (GLB): x = (v₀ cos θ) · t<br>
+          • Sumbu Y (GLBB): y = (v₀ sin θ) · t - ½gt²<br>
+          • h_maks = (v₀² sin² θ) / (2g)<br>
+          • x_maks = (v₀² sin 2θ) / g
+        </div>
       </div>
+      <button class="ui-btn active" style="margin-top:6px;" onclick="downloadReport()">📥 Unduh Laporan Percobaan (.txt)</button>
     </div>
   </aside>
 
@@ -301,44 +312,44 @@
   <main id="main-stage">
     <div id="top-hud">
       <div class="hud-pill">
-        <span id="hud-hand-status">🖐️ Kontrol: <b>Mouse/Touch</b> (Angkat 2 tangan ke kamera untuk kontrol udara)</span>
-        <span id="hud-score" style="display:none;">🎯 Target Tercapai: <b id="score-val">0</b></span>
+        <span id="hud-live">⏱️ t: <b>0.00 s</b> | 📍 Posisi: <b>(0.0 m, 0.0 m)</b></span>
+        <span id="hud-score" style="display:none;">🎯 Target: <b id="score-val">0</b></span>
       </div>
       <div class="hud-pill">
-        <button class="ui-btn" style="padding: 4px 10px;" onclick="applyPreset('perp')">🔄 Reset Posisi</button>
+        <button class="ui-btn" style="padding: 4px 10px;" onclick="resetBall()">🔄 Siapkan Peluru</button>
         <button class="ui-btn" id="btn-sound" style="padding: 4px 10px;" onclick="toggleSound()">🔊 Suara</button>
       </div>
     </div>
 
-    <canvas id="vecCanvas"></canvas>
+    <canvas id="projCanvas"></canvas>
 
     <!-- Kartu Materi Bawah -->
     <div id="physics-feedback">
-      <h3 id="fb-title">Penjumlahan Dua Vektor Gaya (Metode Jajargenjang)</h3>
-      <p id="fb-desc">Gunakan <b>2 tangan di depan kamera</b> (tangan kiri menggeser ujung <b>F₁ biru</b>, tangan kanan menggeser ujung <b>F₂ hijau</b>) ATAU klik dan seret lingkaran ujung panah dengan mouse/sentuhan layar!</p>
+      <h3 id="fb-title">Simulator Gerak Parabola (Perpaduan GLB & GLBB)</h3>
+      <p id="fb-desc"><b>Tarik bola merah ke belakang seperti ketapel</b> menggunakan mouse/sentuhan layar <b>ATAU cubit (jempol + telunjuk)</b> di depan kamera, lalu lepaskan untuk meluncurkan peluru!</p>
     </div>
 
     <!-- Preview Webcam -->
     <div id="cam-box">
-      <div id="cam-status">Menunggu Kamera...<br>(Mouse/Touch Aktif)</div>
+      <div id="cam-status">Kamera Opsional<br>(Mouse/Touch Aktif)</div>
       <video id="webcam" autoplay playsinline></video>
       <canvas id="cam_overlay" width="175" height="128"></canvas>
     </div>
   </main>
 
   <script>
-    const canvas = document.getElementById('vecCanvas');
+    const canvas = document.getElementById('projCanvas');
     const ctx = canvas.getContext('2d');
     const stage = document.getElementById('main-stage');
 
     let width = canvas.width = stage.clientWidth;
     let height = canvas.height = stage.clientHeight;
 
-    // Skala: 25 piksel = 1 Newton (1 kotak grid = 1 Newton)
-    const PIXELS_PER_NEWTON = 26;
+    // Skala: 9 piksel = 1 meter (jangkauan hingga ~110 m horizontal dan ~50 m vertikal)
+    const PIXELS_PER_METER = 9;
 
-    function getOrigin() {
-      return { x: Math.round(width * 0.48), y: Math.round(height * 0.47) };
+    function getLauncherOrigin() {
+      return { x: 95, y: height - 165 };
     }
 
     window.addEventListener('resize', () => {
@@ -357,44 +368,67 @@
       document.getElementById('btn-sound').textContent = soundEnabled ? "🔊 Suara" : "🔇 Diam";
     }
 
-    function playSuccessTone() {
+    function playTone(type) {
       if (!soundEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.connect(gain); gain.connect(audioCtx.destination);
       const now = audioCtx.currentTime;
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(523.25, now);
-      osc.frequency.setValueAtTime(659.25, now + 0.08);
-      osc.frequency.setValueAtTime(783.99, now + 0.16);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
-      osc.start(now); osc.stop(now + 0.35);
+
+      if (type === 'fire') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.22);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+        osc.start(now); osc.stop(now + 0.22);
+      } else if (type === 'hit') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.08);
+        osc.frequency.setValueAtTime(783.99, now + 0.16);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now); osc.stop(now + 0.35);
+      } else if (type === 'land') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(70, now + 0.12);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+        osc.start(now); osc.stop(now + 0.12);
+      }
     }
 
     // ==========================================
-    // 2. STATE VEKTOR & KONTROL
+    // 2. STATE FISIKA GERAK PARABOLA
     // ==========================================
-    // Koordinat vektor disimpan dalam satuan Newton (rx, ry dalam koordinat Kartesius: +x kanan, +y atas)
-    let vec1 = { x: 0, y: 8 }; // F1 = 8 N ke atas
-    let vec2 = { x: 6, y: 0 }; // F2 = 6 N ke kanan
+    let v0 = 25;         // m/s
+    let angleDeg = 45;   // derajat
+    let gravity = 9.8;   // m/s^2
+    let planetName = 'Bumi';
 
-    let appMode = 'learn';         // 'learn' | 'target'
-    let method = 'parallelogram';  // 'parallelogram' | 'polygon'
-    let showComponents = false;
+    let appMode = 'learn'; // 'learn' | 'target'
+    let showVectors = true;
 
-    let targetPoint = { x: 8, y: 6 }; // Target resultan dalam Newton pada mode tantangan
+    // State peluru saat terbang
+    let isFlying = false;
+    let flightTime = 0;
+    let ballPos = { x: 0, y: 0 }; // dalam meter dari titik peluncur
+    let currentTrail = [];
+    let pastTrails = []; // Menyimpan maksimal 5 lintasan terakhir untuk perbandingan sudut
+    let shotHistory = [];
+
+    // Target Mode
+    let targetX = 55; // dalam meter
     let targetScore = 0;
-    let targetCooldown = false;
     let particles = [];
 
-    // State dragging mouse/touch
-    let draggedVec = null; // 'v1' | 'v2' | null
-
-    // State tracking 2 tangan dari MediaPipe
-    let hand1Cursor = { x: -100, y: -100, active: false }; // Tangan Kiri -> F1
-    let hand2Cursor = { x: -100, y: -100, active: false }; // Tangan Kanan -> F2
+    // State tarikan ketapel (Mouse / Touch / Hand Pinch)
+    let isPulling = false;
+    let pullEndScreen = null;
+    let handCursor = { x: -100, y: -100, isPinching: false, active: false };
 
     function setFeedback(title, desc, color = "#38bdf8") {
       const box = document.getElementById('physics-feedback');
@@ -404,98 +438,141 @@
       box.style.borderColor = color;
     }
 
-    function setMode(newMode) {
-      appMode = newMode;
+    function updateKinematicsUI() {
+      const rad = angleDeg * (Math.PI / 180);
+      const v0x = v0 * Math.cos(rad);
+      const v0y = v0 * Math.sin(rad);
+
+      const tPeak = v0y / gravity;
+      const tTotal = 2 * tPeak;
+      const hMax = (v0y * v0y) / (2 * gravity);
+      const xMax = (v0 * v0 * Math.sin(2 * rad)) / gravity;
+
+      document.getElementById('v0-slider').value = v0;
+      document.getElementById('angle-slider').value = angleDeg;
+      document.getElementById('v0-text').textContent = `${v0.toFixed(1)} m/s`;
+      document.getElementById('angle-text').textContent = `${angleDeg.toFixed(0)}°`;
+      document.getElementById('param-badge').textContent = `v₀ = ${v0.toFixed(1)} m/s | θ = ${angleDeg.toFixed(0)}°`;
+
+      document.getElementById('val-v0xy').textContent = `vx: ${v0x.toFixed(1)} | vy: ${v0y.toFixed(1)}`;
+      document.getElementById('val-ttotal').textContent = `${tTotal.toFixed(2)} s`;
+      document.getElementById('val-hmax').textContent = `${hMax.toFixed(2)} m`;
+      document.getElementById('val-xmax').textContent = `${xMax.toFixed(2)} m`;
+    }
+
+    function updateSliders() {
+      if (isFlying) return;
+      v0 = parseFloat(document.getElementById('v0-slider').value);
+      angleDeg = parseFloat(document.getElementById('angle-slider').value);
+      updateKinematicsUI();
+    }
+
+    function setGravity(g, name) {
+      gravity = g;
+      planetName = name;
+      document.getElementById('g-earth').classList.toggle('active', name === 'Bumi');
+      document.getElementById('g-moon').classList.toggle('active', name === 'Bulan');
+      document.getElementById('g-mars').classList.toggle('active', name === 'Mars');
+      updateKinematicsUI();
+      setFeedback(
+        `🪐 Gravitasi Diubah ke ${name} (g = ${g} m/s²)`,
+        `Percepatan gravitasi hanya memengaruhi komponen gerak vertikal (sumbu Y). Semakin kecil nilai <b>g</b>, peluru melayang semakin tinggi dan jauh!`,
+        "#38bdf8"
+      );
+    }
+
+    function toggleVectors() {
+      showVectors = !showVectors;
+      const btn = document.getElementById('btn-vec');
+      btn.textContent = showVectors ? "↗️ Vektor Kecepatan (vx, vy): AKTIF" : "↗️ Vektor Kecepatan (vx, vy): MATI";
+      btn.classList.toggle('active', showVectors);
+    }
+
+    function setMode(m) {
+      appMode = m;
       document.getElementById('mode-learn').classList.toggle('green-active', appMode === 'learn');
       document.getElementById('mode-target').classList.toggle('amber-active', appMode === 'target');
       document.getElementById('hud-score').style.display = appMode === 'target' ? 'inline' : 'none';
+      resetBall();
 
       if (appMode === 'target') {
         targetScore = 0;
         document.getElementById('score-val').textContent = targetScore;
-        spawnNewTarget();
+        spawnTarget();
         setFeedback(
-          "🎯 Mode Tantangan Target Vektor",
-          "Atur kedua vektor gaya <b>F₁ (biru)</b> dan <b>F₂ (hijau)</b> sehingga ujung panah <b>Resultan R (merah)</b> tepat mengenai pusat lingkaran target kuning!",
+          "🎯 Mode Tantangan Target Parabola",
+          "Hitung atau perkirakan kombinasi <b>v₀</b> dan sudut <b>θ</b> agar peluru jatuh tepat di pusat sasaran merah di tanah!",
           "#fbbf24"
         );
       } else {
         setFeedback(
-          "📖 Mode Belajar: Penjumlahan Vektor Gaya",
-          "Geser ujung <b>F₁ (biru)</b> dan <b>F₂ (hijau)</b> untuk mengamati perubahan besar resultan <b>R</b>, sudut apit <b>α</b>, dan perhitungannya di panel kiri.",
-          "#38bdf8"
-        );
-      }
-    }
-
-    function setMethod(m) {
-      method = m;
-      document.getElementById('met-para').classList.toggle('active', method === 'parallelogram');
-      document.getElementById('met-poly').classList.toggle('active', method === 'polygon');
-
-      if (method === 'parallelogram') {
-        setFeedback(
-          "📐 Metode Jajargenjang",
-          "Kedua vektor gaya <b>F₁</b> dan <b>F₂</b> bertitik tangkap sama di pusat (0,0). Vektor resultan <b>R</b> merupakan diagonal jajargenjang yang dibentuk oleh keduanya.",
-          "#38bdf8"
-        );
-      } else {
-        setFeedback(
-          "🔗 Metode Poligon (Segitiga Vektor)",
-          "Pangkal vektor <b>F₂</b> dipindahkan tepat ke ujung vektor <b>F₁</b>. Vektor resultan <b>R</b> ditarik langsung dari pangkal <b>F₁</b> menuju ujung <b>F₂</b>.",
+          "📖 Mode Eksplorasi Gerak Parabola",
+          "Coba tembakkan pada sudut <b>30°</b> lalu <b>60°</b> dengan kecepatan awal sama—amati bahwa keduanya mencapai jarak mendatar (x_maks) yang identik!",
           "#34d399"
         );
       }
     }
 
-    function toggleComponents() {
-      showComponents = !showComponents;
-      const btn = document.getElementById('btn-comp');
-      btn.textContent = showComponents ? "📊 Komponen Sumbu X & Y: AKTIF" : "📊 Komponen Sumbu X & Y: MATI";
-      btn.classList.toggle('active', showComponents);
+    function spawnTarget() {
+      targetX = Math.floor(Math.random() * 65) + 25; // antara 25 m sampai 90 m
     }
 
-    function applyPreset(type) {
-      if (type === 'same') {
-        vec1 = { x: 5, y: 0 };
-        vec2 = { x: 4, y: 0 };
-        setFeedback(
-          "➡️ Kasus Khusus 1: Dua Vektor Searah (α = 0°)",
-          "Karena sudut apit α = 0° (cos 0° = 1), besar resultan mencapai nilai <b>MAKSIMUM</b>: <b>R = F₁ + F₂</b> = 5 + 4 = <b>9.0 N</b>.",
-          "#34d399"
-        );
-      } else if (type === 'perp') {
-        vec1 = { x: 0, y: 8 };
-        vec2 = { x: 6, y: 0 };
-        setFeedback(
-          "📐 Kasus Khusus 2: Dua Vektor Saling Tegak Lurus (α = 90°)",
-          "Karena sudut apit α = 90° (cos 90° = 0), berlaku dalil <b>Pythagoras</b>: <b>R = √(F₁² + F₂²)</b> = √(8² + 6²) = <b>10.0 N</b>.",
-          "#38bdf8"
-        );
-      } else if (type === 'opp') {
-        vec1 = { x: -6, y: 0 };
-        vec2 = { x: 6, y: 0 };
-        setFeedback(
-          "↔️ Kasus Khusus 3: Dua Vektor Berlawanan Arah (α = 180°)",
-          "Karena sudut apit α = 180° (cos 180° = -1), besar resultan mencapai nilai <b>MINIMUM</b>: <b>R = |F₁ - F₂|</b> = |6 - 6| = <b>0.0 N</b> (Benda dalam keadaan setimbang / Hukum I Newton).",
-          "#fbbf24"
-        );
-      }
+    function clearTrails() {
+      pastTrails = [];
+      currentTrail = [];
+      resetBall();
     }
 
-    function spawnNewTarget() {
-      // Pastikan target berada dalam jangkauan kanvas (-10 s/d 10 Newton, tidak terlalu dekat 0)
-      let tx = 0, ty = 0;
-      while (Math.hypot(tx, ty) < 4) {
-        tx = Math.floor(Math.random() * 17) - 8;
-        ty = Math.floor(Math.random() * 13) - 6;
+    function resetBall() {
+      isFlying = false;
+      isPulling = false;
+      pullEndScreen = null;
+      flightTime = 0;
+      ballPos = { x: 0, y: 0 };
+      document.getElementById('hud-live').innerHTML = `⏱️ t: <b>0.00 s</b> | 📍 Posisi: <b>(0.0 m, 0.0 m)</b>`;
+    }
+
+    function fireProjectile() {
+      if (isFlying) return;
+      resetBall();
+      isFlying = true;
+      currentTrail = [{ x: 0, y: 0 }];
+      playTone('fire');
+
+      const rad = angleDeg * (Math.PI / 180);
+      const hMax = Math.pow(v0 * Math.sin(rad), 2) / (2 * gravity);
+      const xMax = (v0 * v0 * Math.sin(2 * rad)) / gravity;
+
+      setFeedback(
+        `🔥 Peluru Meluncur! (v₀ = ${v0.toFixed(1)} m/s, θ = ${angleDeg.toFixed(0)}°, Planet ${planetName})`,
+        `Perhatikan: panjang panah <b>vx (biru)</b> selalu tetap (GLB), sedangkan <b>vy (hijau)</b> mengecil saat naik dan menjadi <b>0 m/s</b> di titik tertinggi (h_maks = ${hMax.toFixed(1)} m)!`,
+        "#38bdf8"
+      );
+    }
+
+    function downloadReport() {
+      if (shotHistory.length === 0) {
+        alert("Belum ada riwayat tembakan! Lakukan minimal 1 percobaan peluncuran terlebih dahulu.");
+        return;
       }
-      targetPoint = { x: tx, y: ty };
-      targetCooldown = false;
+      let txt = "LAPORAN PRAKTIKUM FISIKA KELAS 10: GERAK PARABOLA\n";
+      txt += "===================================================\n\n";
+      shotHistory.forEach((s, idx) => {
+        txt += `Percobaan ${idx + 1} (${s.planet}, g = ${s.g} m/s²):\n`;
+        txt += `  • Kecepatan Awal (v₀) = ${s.v0} m/s | Sudut Elevasi (θ) = ${s.angle}°\n`;
+        txt += `  • Tinggi Maksimum (h_maks) = ${s.hMax} m\n`;
+        txt += `  • Jarak Terjauh (x_maks)   = ${s.xMax} m\n`;
+        txt += `  • Waktu Total (t_total)    = ${s.tTotal} s\n\n`;
+      });
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Laporan_Gerak_Parabola_Fisika10.txt';
+      a.click();
     }
 
     function spawnBurst(px, py, color) {
-      for (let i = 0; i < 28; i++) {
+      for (let i = 0; i < 30; i++) {
         const a = Math.random() * Math.PI * 2;
         const s = Math.random() * 5 + 2;
         particles.push({ x: px, y: py, vx: Math.cos(a) * s, vy: Math.sin(a) * s, alpha: 1, color });
@@ -503,142 +580,71 @@
     }
 
     // ==========================================
-    // 3. KALKULASI FISIKA & UPDATE SIDEBAR
+    // 3. LOGIKA TARIKAN KETAPEL (SLINGSHOT)
     // ==========================================
-    function updatePhysicsCalculations() {
-      const mag1 = Math.hypot(vec1.x, vec1.y);
-      const mag2 = Math.hypot(vec2.x, vec2.y);
+    function updateSlingshotFromPoint(px, py) {
+      const origin = getLauncherOrigin();
+      // Tarik ke belakang-bawah dari titik peluncur (seperti ketapel)
+      const dx = origin.x - px;
+      const dy = py - origin.y;
 
-      // Sudut masing-masing vektor terhadap sumbu +X (0..360 derajat)
-      let ang1 = Math.atan2(vec1.y, vec1.x) * (180 / Math.PI);
-      if (ang1 < 0) ang1 += 360;
-      let ang2 = Math.atan2(vec2.y, vec2.x) * (180 / Math.PI);
-      if (ang2 < 0) ang2 += 360;
+      const pullDist = Math.hypot(dx, dy);
+      if (pullDist < 12) return;
 
-      // Sudut apit terkecil alpha (0..180 derajat)
-      let alpha = Math.abs(ang1 - ang2);
-      if (alpha > 180) alpha = 360 - alpha;
-      if (mag1 < 0.05 || mag2 < 0.05) alpha = 0;
+      // Hitung sudut arah tembak ke kuadran I (5°..85°)
+      let deg = Math.atan2(dy, dx) * (180 / Math.PI);
+      deg = Math.max(5, Math.min(85, deg));
 
-      // Resultan vektor
-      const resX = vec1.x + vec2.x;
-      const resY = vec1.y + vec2.y;
-      const magR = Math.hypot(resX, resY);
-      let angR = Math.atan2(resY, resX) * (180 / Math.PI);
-      if (angR < 0) angR += 360;
+      // Konversi jarak tarik piksel (15..180 px) ke kecepatan awal (5..40 m/s)
+      const clampedDist = Math.max(15, Math.min(180, pullDist));
+      const speed = 5 + ((clampedDist - 15) / 165) * 35;
 
-      document.getElementById('val-f1').textContent = `${mag1.toFixed(1)} N (${ang1.toFixed(0)}°)`;
-      document.getElementById('val-f2').textContent = `${mag2.toFixed(1)} N (${ang2.toFixed(0)}°)`;
-      document.getElementById('val-alpha').textContent = `${alpha.toFixed(1)}°`;
-      document.getElementById('val-comp').textContent = `Rx: ${resX.toFixed(1)} | Ry: ${resY.toFixed(1)}`;
-      document.getElementById('val-res').textContent = magR < 0.05
-        ? `R = 0.0 N (Setimbang)`
-        : `R = ${magR.toFixed(1)} N (arah ${angR.toFixed(1)}°)`;
-
-      document.getElementById('formula-live').innerHTML = `
-        R = √(F₁² + F₂² + 2·F₁·F₂·cos α)<br>
-        R = √(${mag1.toFixed(1)}² + ${mag2.toFixed(1)}² + 2·${mag1.toFixed(1)}·${mag2.toFixed(1)}·cos ${alpha.toFixed(0)}°)<br>
-        <b>R = ${magR.toFixed(2)} Newton</b>
-      `;
-
-      // Cek apakah mengenai target pada Mode Tantangan
-      if (appMode === 'target' && !targetCooldown) {
-        const distToTarget = Math.hypot(resX - targetPoint.x, resY - targetPoint.y);
-        if (distToTarget <= 0.45) {
-          targetCooldown = true;
-          targetScore += 100;
-          document.getElementById('score-val').textContent = targetScore;
-          playSuccessTone();
-          const origin = getOrigin();
-          spawnBurst(origin.x + targetPoint.x * PIXELS_PER_NEWTON, origin.y - targetPoint.y * PIXELS_PER_NEWTON, '#fbbf24');
-          setFeedback(
-            `🎉 Tepat Sasaran! (+100 Poin | Total: ${targetScore})`,
-            `Resultan <b>R = ${magR.toFixed(1)} N</b> tepat mencapai koordinat target (${targetPoint.x}, ${targetPoint.y}). Target baru telah muncul!`,
-            "#34d399"
-          );
-          setTimeout(spawnNewTarget, 1100);
-        }
-      }
+      angleDeg = Math.round(deg);
+      v0 = Math.round(speed * 2) / 2;
+      pullEndScreen = { x: px, y: py };
+      updateKinematicsUI();
     }
 
     // ==========================================
-    // 4. INPUT MOUSE & SENTUHAN LAYAR (MANUAL)
+    // 4. INPUT MOUSE & SENTUHAN LAYAR
     // ==========================================
-    function canvasToNewton(px, py) {
-      const origin = getOrigin();
-      // Snap lembut ke kelipatan 0.5 Newton agar mudah mendapatkan angka bulat saat praktikum
-      const rawX = (px - origin.x) / PIXELS_PER_NEWTON;
-      const rawY = (origin.y - py) / PIXELS_PER_NEWTON;
-      return {
-        x: Math.round(rawX * 2) / 2,
-        y: Math.round(rawY * 2) / 2
-      };
-    }
-
     function onPointerDown(clientX, clientY) {
+      if (isFlying) return;
       const rect = canvas.getBoundingClientRect();
       const px = clientX - rect.left;
       const py = clientY - rect.top;
-      const origin = getOrigin();
+      const origin = getLauncherOrigin();
 
-      const tip1X = origin.x + vec1.x * PIXELS_PER_NEWTON;
-      const tip1Y = origin.y - vec1.y * PIXELS_PER_NEWTON;
-
-      // Pada metode poligon, ujung F2 berada di (vec1 + vec2)
-      const tip2X = method === 'polygon'
-        ? origin.x + (vec1.x + vec2.x) * PIXELS_PER_NEWTON
-        : origin.x + vec2.x * PIXELS_PER_NEWTON;
-      const tip2Y = method === 'polygon'
-        ? origin.y - (vec1.y + vec2.y) * PIXELS_PER_NEWTON
-        : origin.y - vec2.y * PIXELS_PER_NEWTON;
-
-      if (Math.hypot(px - tip1X, py - tip1Y) < 24) {
-        draggedVec = 'v1';
-      } else if (Math.hypot(px - tip2X, py - tip2Y) < 24) {
-        draggedVec = 'v2';
+      if (Math.hypot(px - origin.x, py - origin.y) < 55) {
+        isPulling = true;
+        pullEndScreen = { x: px, y: py };
       }
     }
 
     function onPointerMove(clientX, clientY) {
-      if (!draggedVec) return;
+      if (!isPulling) return;
       const rect = canvas.getBoundingClientRect();
-      const px = clientX - rect.left;
-      const py = clientY - rect.top;
-      const nCoords = canvasToNewton(px, py);
-
-      // Batasi agar vektor tetap di dalam area layar
-      const clampedX = Math.max(-12, Math.min(12, nCoords.x));
-      const clampedY = Math.max(-9, Math.min(9, nCoords.y));
-
-      if (draggedVec === 'v1') {
-        vec1 = { x: clampedX, y: clampedY };
-      } else if (draggedVec === 'v2') {
-        if (method === 'polygon') {
-          vec2 = { x: clampedX - vec1.x, y: clampedY - vec1.y };
-        } else {
-          vec2 = { x: clampedX, y: clampedY };
-        }
-      }
+      updateSlingshotFromPoint(clientX - rect.left, clientY - rect.top);
     }
 
-    function onPointerUp() { draggedVec = null; }
+    function onPointerUp() {
+      if (isPulling) {
+        isPulling = false;
+        pullEndScreen = null;
+        fireProjectile();
+      }
+    }
 
     canvas.addEventListener('mousedown', e => onPointerDown(e.clientX, e.clientY));
     window.addEventListener('mousemove', e => onPointerMove(e.clientX, e.clientY));
     window.addEventListener('mouseup', onPointerUp);
 
-    canvas.addEventListener('touchstart', e => {
-      e.preventDefault();
-      onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: false });
-    window.addEventListener('touchmove', e => {
-      if (!draggedVec) return;
-      onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: false });
+    canvas.addEventListener('touchstart', e => { e.preventDefault(); onPointerDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+    window.addEventListener('touchmove', e => { if (isPulling) onPointerMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
     window.addEventListener('touchend', onPointerUp);
 
     // ==========================================
-    // 5. MEDIAPIPE HANDS (PELACAKAN 2 TANGAN)
+    // 5. MEDIAPIPE HANDS (GESTUR CUBIT KETAPEL)
     // ==========================================
     const videoElement = document.getElementById('webcam');
     const camOverlay = document.getElementById('cam_overlay');
@@ -649,72 +655,48 @@
       locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
     });
 
-    hands.setOptions({
-      maxNumHands: 2,
-      modelComplexity: 1,
-      minDetectionConfidence: 0.7,
-      minTrackingConfidence: 0.7
-    });
+    hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.7, minTrackingConfidence: 0.7 });
 
     hands.onResults((results) => {
       camStatus.style.display = 'none';
       camCtx.save();
       camCtx.clearRect(0, 0, camOverlay.width, camOverlay.height);
 
-      hand1Cursor.active = false;
-      hand2Cursor.active = false;
+      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        const lm = results.multiHandLandmarks[0];
+        drawConnectors(camCtx, lm, HAND_CONNECTIONS, { color: '#38bdf8', lineWidth: 2 });
+        drawLandmarks(camCtx, lm, { color: '#ffffff', lineWidth: 1, radius: 2 });
 
-      const hudStatus = document.getElementById('hud-hand-status');
+        const thumb = lm[4];
+        const index = lm[8];
+        const midX = (1 - (thumb.x + index.x) / 2) * width;
+        const midY = ((thumb.y + index.y) / 2) * height;
+        const isPinching = Math.hypot(thumb.x - index.x, thumb.y - index.y) < 0.058;
 
-      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0 && !draggedVec) {
-        // Urutkan tangan berdasarkan posisi horizontal di layar (setelah di-mirror: 1 - x)
-        const detectedHands = results.multiHandLandmarks.map(lm => {
-          // Gunakan ujung telunjuk (#8) sebagai titik kendali ujung vektor
-          const screenX = (1 - lm[8].x) * width;
-          const screenY = lm[8].y * height;
-          return { lm, screenX, screenY };
-        }).sort((a, b) => a.screenX - b.screenX);
+        handCursor = { x: midX, y: midY, isPinching, active: true };
 
-        // Gambar kerangka tangan di preview kamera
-        detectedHands.forEach((h, idx) => {
-          const col = idx === 0 ? '#38bdf8' : '#34d399';
-          drawConnectors(camCtx, h.lm, HAND_CONNECTIONS, { color: col, lineWidth: 2 });
-          drawLandmarks(camCtx, h.lm, { color: '#ffffff', lineWidth: 1, radius: 2 });
-        });
-
-        if (detectedHands.length >= 2) {
-          // 2 TANGAN AKTIF: Tangan Kiri -> F1, Tangan Kanan -> F2
-          hudStatus.innerHTML = `🖐️🖐️ <b>2 Tangan Terdeteksi!</b> Tangan Kiri = F₁ (Biru) | Tangan Kanan = F₂ (Hijau)`;
-          const leftH = detectedHands[0];
-          const rightH = detectedHands[1];
-
-          hand1Cursor = { x: leftH.screenX, y: leftH.screenY, active: true };
-          hand2Cursor = { x: rightH.screenX, y: rightH.screenY, active: true };
-
-          const n1 = canvasToNewton(leftH.screenX, leftH.screenY);
-          const n2 = canvasToNewton(rightH.screenX, rightH.screenY);
-
-          vec1.x += (Math.max(-12, Math.min(12, n1.x)) - vec1.x) * 0.25;
-          vec1.y += (Math.max(-9, Math.min(9, n1.y)) - vec1.y) * 0.25;
-
-          vec2.x += (Math.max(-12, Math.min(12, n2.x)) - vec2.x) * 0.25;
-          vec2.y += (Math.max(-9, Math.min(9, n2.y)) - vec2.y) * 0.25;
-
-        } else {
-          // 1 TANGAN AKTIF: Mengendalikan F1 (Biru) jika mencubit
-          hudStatus.innerHTML = `🖐️ <b>1 Tangan Terdeteksi:</b> Angkat tangan kedua untuk mengontrol F₂, atau cubit untuk geser F₁`;
-          const h = detectedHands[0];
-          const pinchDist = Math.hypot(h.lm[4].x - h.lm[8].x, h.lm[4].y - h.lm[8].y);
-          hand1Cursor = { x: h.screenX, y: h.screenY, active: true };
-
-          if (pinchDist < 0.06) {
-            const n1 = canvasToNewton(h.screenX, h.screenY);
-            vec1.x += (Math.max(-12, Math.min(12, n1.x)) - vec1.x) * 0.25;
-            vec1.y += (Math.max(-9, Math.min(9, n1.y)) - vec1.y) * 0.25;
+        if (!isFlying) {
+          const origin = getLauncherOrigin();
+          if (isPinching) {
+            if (!isPulling && Math.hypot(midX - origin.x, midY - origin.y) < 85) {
+              isPulling = true;
+            }
+            if (isPulling) {
+              updateSlingshotFromPoint(midX, midY);
+            }
+          } else if (isPulling) {
+            isPulling = false;
+            pullEndScreen = null;
+            fireProjectile();
           }
         }
-      } else if (!draggedVec) {
-        hudStatus.innerHTML = `🖐️ Kontrol: <b>Mouse/Touch</b> (Angkat 2 tangan ke kamera untuk kontrol udara)`;
+      } else {
+        handCursor.active = false;
+        if (isPulling) {
+          isPulling = false;
+          pullEndScreen = null;
+          fireProjectile();
+        }
       }
       camCtx.restore();
     });
@@ -726,29 +708,24 @@
     cameraUtils.start();
 
     // ==========================================
-    // 6. FUNGSI GAMBAR PANAH VEKTOR & GRID KARTESIUS
+    // 6. GAMBAR PANAH VEKTOR & LOOP RENDER 60 FPS
     // ==========================================
-    function drawArrow(fromX, fromY, toX, toY, color, lineWidth = 4, label = "", showHandle = false) {
+    function drawArrow(fromX, fromY, toX, toY, color, lineWidth = 3, label = "") {
       const dx = toX - fromX;
       const dy = toY - fromY;
-      const len = Math.hypot(dx, dy);
-      if (len < 3) return;
-
+      if (Math.hypot(dx, dy) < 4) return;
       const angle = Math.atan2(dy, dx);
-      const headLen = 14;
+      const headLen = 10;
 
       ctx.save();
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
       ctx.lineWidth = lineWidth;
-
-      // Batang panah
       ctx.beginPath();
       ctx.moveTo(fromX, fromY);
-      ctx.lineTo(toX - Math.cos(angle) * (headLen * 0.6), toY - Math.sin(angle) * (headLen * 0.6));
+      ctx.lineTo(toX - Math.cos(angle) * 5, toY - Math.sin(angle) * 5);
       ctx.stroke();
 
-      // Kepala segitiga panah
       ctx.beginPath();
       ctx.moveTo(toX, toY);
       ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
@@ -756,153 +733,242 @@
       ctx.closePath();
       ctx.fill();
 
-      // Lingkaran pegangan ujung vektor (untuk drag mouse/touch)
-      if (showHandle) {
-        ctx.beginPath();
-        ctx.arc(toX, toY, 10, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-      }
-
-      // Label teks vektor
       if (label) {
-        ctx.fillStyle = color;
-        ctx.font = 'bold 13px Segoe UI, sans-serif';
+        ctx.font = 'bold 11px Segoe UI, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(label, toX + Math.cos(angle) * 22, toY + Math.sin(angle) * 22);
+        ctx.fillText(label, toX + Math.cos(angle) * 16, toY + Math.sin(angle) * 16);
       }
       ctx.restore();
     }
 
-    function draw() {
+    updateKinematicsUI();
+    let lastTime = performance.now();
+
+    function draw(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
       ctx.clearRect(0, 0, width, height);
-      updatePhysicsCalculations();
+      const origin = getLauncherOrigin();
 
-      const origin = getOrigin();
+      // 1. Update Gerak Peluru jika sedang terbang
+      if (isFlying) {
+        flightTime += dt;
+        const rad = angleDeg * (Math.PI / 180);
+        const v0x = v0 * Math.cos(rad);
+        const v0y = v0 * Math.sin(rad);
 
-      // 1. Gambar Grid Koordinat Kartesius (1 kotak = 1 Newton)
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+        const x = v0x * flightTime;
+        const y = v0y * flightTime - 0.5 * gravity * flightTime * flightTime;
+
+        if (y <= 0 && flightTime > 0.05) {
+          // Peluru mendarat di tanah!
+          isFlying = false;
+          const tTotal = (2 * v0y) / gravity;
+          const xMax = v0x * tTotal;
+          const hMax = (v0y * v0y) / (2 * gravity);
+          ballPos = { x: xMax, y: 0 };
+          currentTrail.push({ x: xMax, y: 0 });
+          playTone('land');
+
+          // Simpan jejak lintasan untuk perbandingan sudut
+          const trailColors = ['#38bdf8', '#34d399', '#c084fc', '#fb923c', '#f43f5e'];
+          pastTrails.push({
+            points: [...currentTrail],
+            color: trailColors[pastTrails.length % trailColors.length],
+            label: `${angleDeg.toFixed(0)}° (${xMax.toFixed(1)}m)`
+          });
+          if (pastTrails.length > 5) pastTrails.shift();
+
+          shotHistory.push({
+            planet: planetName, g: gravity,
+            v0: v0.toFixed(1), angle: angleDeg.toFixed(0),
+            hMax: hMax.toFixed(2), xMax: xMax.toFixed(2), tTotal: tTotal.toFixed(2)
+          });
+
+          document.getElementById('hud-live').innerHTML = `⏱️ t_total: <b>${tTotal.toFixed(2)} s</b> | 📍 Jarak: <b>${xMax.toFixed(2)} m</b> | ⛰️ h_maks: <b>${hMax.toFixed(2)} m</b>`;
+
+          // Cek apakah mengenai target pada Mode Tantangan
+          if (appMode === 'target') {
+            const err = Math.abs(xMax - targetX);
+            if (err <= 3.0) {
+              targetScore += 100;
+              document.getElementById('score-val').textContent = targetScore;
+              playTone('hit');
+              spawnBurst(origin.x + targetX * PIXELS_PER_METER, origin.y, '#fbbf24');
+              setFeedback(
+                `🎯 Tepat Sasaran! (+100 Poin | Total: ${targetScore})`,
+                `Peluru mendarat di <b>${xMax.toFixed(1)} m</b> (Target: ${targetX} m, selisih ${err.toFixed(1)} m). Target baru telah dipasang!`,
+                "#34d399"
+              );
+              spawnTarget();
+            } else {
+              setFeedback(
+                `📍 Mendarat di ${xMax.toFixed(1)} m (Target: ${targetX} m)`,
+                `Selisih jarak <b>${err.toFixed(1)} m</b>. Sesuaikan kembali kecepatan awal (v₀) atau sudut elevasi (θ), lalu tembakkan lagi!`,
+                "#fbbf24"
+              );
+            }
+          } else {
+            setFeedback(
+              `✅ Peluru Mendarat: x_maks = ${xMax.toFixed(2)} m | h_maks = ${hMax.toFixed(2)} m`,
+              `Waktu tempuh total <b>${tTotal.toFixed(2)} detik</b>. Jejak lintasan disimpan di layar agar bisa dibandingkan dengan sudut tembak berikutnya!`,
+              "#34d399"
+            );
+          }
+        } else {
+          ballPos = { x, y };
+          currentTrail.push({ x, y });
+          document.getElementById('hud-live').innerHTML = `⏱️ t: <b>${flightTime.toFixed(2)} s</b> | 📍 Posisi: <b>(${x.toFixed(1)} m, ${y.toFixed(1)} m)</b>`;
+        }
+      }
+
+      // 2. Grid Koordinat Meter (1 kotak = 5 meter)
+      const gridStep = 5 * PIXELS_PER_METER;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
       ctx.lineWidth = 1;
-      for (let x = origin.x % PIXELS_PER_NEWTON; x < width; x += PIXELS_PER_NEWTON) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+      for (let gx = origin.x; gx < width; gx += gridStep) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, origin.y); ctx.stroke();
       }
-      for (let y = origin.y % PIXELS_PER_NEWTON; y < height; y += PIXELS_PER_NEWTON) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      for (let gy = origin.y; gy > 0; gy -= gridStep) {
+        ctx.beginPath(); ctx.moveTo(origin.x, gy); ctx.lineTo(width, gy); ctx.stroke();
       }
 
-      // Sumbu Utama X dan Y
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-      ctx.lineWidth = 2;
+      // Lantai Tanah & Penggaris Jarak (Meter)
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+      ctx.fillRect(0, origin.y, width, height - origin.y);
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(0, origin.y); ctx.lineTo(width, origin.y); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(origin.x, 0); ctx.lineTo(origin.x, height); ctx.stroke();
 
-      // Label Angka Skala pada Sumbu
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.6)';
+      ctx.fillStyle = '#94a3b8';
       ctx.font = '10px Segoe UI, sans-serif';
       ctx.textAlign = 'center';
-      for (let n = -12; n <= 12; n += 2) {
-        if (n === 0) continue;
-        ctx.fillText(n, origin.x + n * PIXELS_PER_NEWTON, origin.y + 14);
-      }
-      for (let n = -8; n <= 8; n += 2) {
-        if (n === 0) continue;
-        ctx.fillText(n, origin.x - 14, origin.y - n * PIXELS_PER_NEWTON + 3);
+      for (let m = 0; m <= 110; m += 10) {
+        const mx = origin.x + m * PIXELS_PER_METER;
+        if (mx > width - 20) break;
+        ctx.beginPath(); ctx.moveTo(mx, origin.y); ctx.lineTo(mx, origin.y + 6); ctx.stroke();
+        ctx.fillText(`${m}m`, mx, origin.y + 18);
       }
 
-      // Koordinat Piksel Ujung Vektor
-      const p1 = { x: origin.x + vec1.x * PIXELS_PER_NEWTON, y: origin.y - vec1.y * PIXELS_PER_NEWTON };
-      const p2 = { x: origin.x + vec2.x * PIXELS_PER_NEWTON, y: origin.y - vec2.y * PIXELS_PER_NEWTON };
-      const pR = { x: origin.x + (vec1.x + vec2.x) * PIXELS_PER_NEWTON, y: origin.y - (vec1.y + vec2.y) * PIXELS_PER_NEWTON };
+      // Sumbu Ketinggian (Y)
+      for (let h = 10; h <= 50; h += 10) {
+        const hy = origin.y - h * PIXELS_PER_METER;
+        if (hy < 65) break;
+        ctx.fillText(`${h}m`, origin.x - 22, hy + 3);
+      }
 
-      // 2. Gambar Target (jika Mode Tantangan aktif)
+      // 3. Gambar Target (jika Mode Tantangan aktif)
       if (appMode === 'target') {
-        const tx = origin.x + targetPoint.x * PIXELS_PER_NEWTON;
-        const ty = origin.y - targetPoint.y * PIXELS_PER_NEWTON;
-
-        ctx.beginPath();
-        ctx.arc(tx, ty, 18, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(251, 191, 36, 0.2)';
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#fbbf24';
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(tx, ty, 5, 0, Math.PI * 2);
-        ctx.fillStyle = '#fbbf24';
-        ctx.fill();
+        const tx = origin.x + targetX * PIXELS_PER_METER;
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+        ctx.beginPath(); ctx.ellipse(tx, origin.y, 27, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.stroke();
 
         ctx.fillStyle = '#fbbf24';
         ctx.font = 'bold 11.5px Segoe UI, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`🎯 Target (${targetPoint.x}, ${targetPoint.y})`, tx, ty - 24);
+        ctx.fillText(`🎯 Target: ${targetX} m`, tx, origin.y - 14);
       }
 
-      // 3. Gambar Busur Sudut Apit (Alpha) di Pusat Koordinat
-      const mag1 = Math.hypot(vec1.x, vec1.y);
-      const mag2 = Math.hypot(vec2.x, vec2.y);
-      if (mag1 > 0.5 && mag2 > 0.5 && method === 'parallelogram') {
-        const a1 = Math.atan2(-vec1.y, vec1.x);
-        const a2 = Math.atan2(-vec2.y, vec2.x);
-        let diff = a2 - a1;
-        while (diff <= -Math.PI) diff += Math.PI * 2;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-
-        ctx.beginPath();
-        ctx.arc(origin.x, origin.y, 34, a1, a1 + diff, diff < 0);
-        ctx.strokeStyle = '#fbbf24';
+      // 4. Gambar Jejak Lintasan Sebelumnya (Ghost Trails)
+      pastTrails.forEach(tr => {
+        if (tr.points.length < 2) return;
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = tr.color;
         ctx.lineWidth = 2;
+        ctx.beginPath();
+        tr.points.forEach((pt, idx) => {
+          const sx = origin.x + pt.x * PIXELS_PER_METER;
+          const sy = origin.y - pt.y * PIXELS_PER_METER;
+          if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+
+        // Label sudut di puncak lintasan lama
+        const peakPt = tr.points.reduce((max, p) => p.y > max.y ? p : max, tr.points[0]);
+        ctx.fillStyle = tr.color;
+        ctx.font = 'bold 10.5px Segoe UI, sans-serif';
+        ctx.fillText(tr.label, origin.x + peakPt.x * PIXELS_PER_METER, origin.y - peakPt.y * PIXELS_PER_METER - 8);
+        ctx.restore();
+      });
+
+      // 5. Gambar Jejak Lintasan Aktif
+      if (currentTrail.length > 1) {
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        currentTrail.forEach((pt, idx) => {
+          const sx = origin.x + pt.x * PIXELS_PER_METER;
+          const sy = origin.y - pt.y * PIXELS_PER_METER;
+          if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        });
         ctx.stroke();
       }
 
-      // 4. Gambar Proyeksi Metode (Jajargenjang vs Poligon)
-      if (method === 'parallelogram') {
-        // Garis putus-putus pembentuk jajargenjang
-        ctx.save();
-        ctx.setLineDash([6, 6]);
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(pR.x, pR.y); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(p2.x, p2.y); ctx.lineTo(pR.x, pR.y); ctx.stroke();
-        ctx.restore();
+      // 6. Pratinjau Arah Tembak & Tali Ketapel saat Belum Ditembakkan
+      const ballScreenX = origin.x + ballPos.x * PIXELS_PER_METER;
+      const ballScreenY = origin.y - ballPos.y * PIXELS_PER_METER;
 
-        // Vektor F1 & F2 dari pusat (0,0)
-        drawArrow(origin.x, origin.y, p1.x, p1.y, '#38bdf8', 4, `F₁ (${mag1.toFixed(1)} N)`, true);
-        drawArrow(origin.x, origin.y, p2.x, p2.y, '#34d399', 4, `F₂ (${mag2.toFixed(1)} N)`, true);
-      } else {
-        // Metode Poligon: F1 dari (0,0), F2 dilanjutkan dari ujung F1 ke pR
-        drawArrow(origin.x, origin.y, p1.x, p1.y, '#38bdf8', 4, `F₁ (${mag1.toFixed(1)} N)`, true);
-        drawArrow(p1.x, p1.y, pR.x, pR.y, '#34d399', 4, `F₂ (${mag2.toFixed(1)} N)`, true);
+      if (!isFlying) {
+        const rad = angleDeg * (Math.PI / 180);
+        const aimLen = v0 * 2.4;
+        const aimX = origin.x + Math.cos(rad) * aimLen;
+        const aimY = origin.y - Math.sin(rad) * aimLen;
+
+        // Busur sudut elevasi theta
+        ctx.beginPath();
+        ctx.arc(origin.x, origin.y, 38, -rad, 0);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 11px Segoe UI';
+        ctx.fillText(`θ = ${angleDeg.toFixed(0)}°`, origin.x + 56, origin.y - 10);
+
+        // Tali ketapel jika sedang ditarik
+        if (isPulling && pullEndScreen) {
+          ctx.beginPath();
+          ctx.moveTo(origin.x, origin.y);
+          ctx.lineTo(pullEndScreen.x, pullEndScreen.y);
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+
+        drawArrow(origin.x, origin.y, aimX, aimY, '#38bdf8', 3.5, `v₀ = ${v0.toFixed(1)} m/s`);
       }
 
-      // 5. Gambar Proyeksi Komponen Sumbu X & Y dari Resultan (jika diaktifkan)
-      if (showComponents) {
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = '#f43f5e';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(pR.x, pR.y); ctx.lineTo(pR.x, origin.y); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(pR.x, pR.y); ctx.lineTo(origin.x, pR.y); ctx.stroke();
-        ctx.restore();
+      // 7. Gambar Vektor Kecepatan Sesaat (vx, vy, v) saat Peluru Terbang
+      if (isFlying && showVectors) {
+        const rad = angleDeg * (Math.PI / 180);
+        const vx = v0 * Math.cos(rad);
+        const vy = v0 * Math.sin(rad) - gravity * flightTime;
+        const vScale = 2.2;
 
-        drawArrow(origin.x, origin.y, pR.x, origin.y, '#fb7185', 2.5, `Rx`);
-        drawArrow(origin.x, origin.y, origin.x, pR.y, '#fb7185', 2.5, `Ry`);
+        drawArrow(ballScreenX, ballScreenY, ballScreenX + vx * vScale, ballScreenY, '#38bdf8', 2.5, `vx`);
+        drawArrow(ballScreenX, ballScreenY, ballScreenX, ballScreenY - vy * vScale, '#34d399', 2.5, `vy`);
+        drawArrow(ballScreenX, ballScreenY, ballScreenX + vx * vScale, ballScreenY - vy * vScale, '#fbbf24', 2.5, `v`);
       }
 
-      // 6. Gambar Vektor Resultan R (Merah Terang)
-      const magR = Math.hypot(vec1.x + vec2.x, vec1.y + vec2.y);
-      drawArrow(origin.x, origin.y, pR.x, pR.y, '#f43f5e', 4.5, `R = ${magR.toFixed(1)} N`, false);
-
-      // Titik Pangkal (0,0)
+      // 8. Gambar Titik Peluncur & Bola Peluru
       ctx.beginPath();
-      ctx.arc(origin.x, origin.y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
+      ctx.arc(origin.x, origin.y, 16, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
 
-      // 7. Partikel Efek Target Tercapai
+      const drawBX = (isPulling && pullEndScreen) ? pullEndScreen.x : ballScreenX;
+      const drawBY = (isPulling && pullEndScreen) ? pullEndScreen.y : ballScreenY;
+      ctx.beginPath();
+      ctx.arc(drawBX, drawBY, 9, 0, Math.PI * 2);
+      ctx.fillStyle = '#f43f5e';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      // 9. Partikel Efek
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
@@ -913,19 +979,18 @@
         ctx.globalAlpha = 1;
       }
 
-      // 8. Kursor Visual Tangan 1 & Tangan 2
-      if (hand1Cursor.active) {
-        ctx.beginPath(); ctx.arc(hand1Cursor.x, hand1Cursor.y, 14, 0, Math.PI * 2);
-        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
-      }
-      if (hand2Cursor.active) {
-        ctx.beginPath(); ctx.arc(hand2Cursor.x, hand2Cursor.y, 14, 0, Math.PI * 2);
-        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3; ctx.stroke();
+      // 10. Kursor Tangan
+      if (handCursor.active) {
+        ctx.beginPath();
+        ctx.arc(handCursor.x, handCursor.y, handCursor.isPinching ? 10 : 18, 0, Math.PI * 2);
+        ctx.strokeStyle = handCursor.isPinching ? '#34d399' : '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.stroke();
       }
 
       requestAnimationFrame(draw);
     }
-    draw();
+    requestAnimationFrame(draw);
   </script>
 </body>
 </html>
