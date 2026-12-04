@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Vector & Resultant Lab - Fisika SMA Kelas 10</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      background-color: #060b16;
+      color: #f8fafc;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* ================= SIDEBAR KIRI ================= */
+    #sidebar {
+      width: 350px;
+      min-width: 320px;
+      height: 100vh;
+      background: #0f172a;
+      border-right: 1px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px;
+      gap: 9px;
+      overflow-y: auto;
+      z-index: 20;
+    }
+    #sidebar::-webkit-scrollbar { width: 6px; }
+    #sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding-bottom: 7px;
+    }
+    .brand h1 { font-size: 15.5px; color: #38bdf8; }
+    .brand span {
+      font-size: 10.5px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      padding: 2px 8px;
+      border-radius: 99px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-weight: 700;
+    }
+
+    .section-box {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .section-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-row { display: flex; gap: 5px; flex-wrap: wrap; }
+    .ui-btn {
+      flex: 1;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 6px 6px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .ui-btn:hover { background: #334155; }
+    .ui-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .ui-btn.green-active { background: #059669; border-color: #34d399; color: #fff; }
+    .ui-btn.amber-active { background: #d97706; border-color: #fbbf24; color: #fff; }
+
+    /* Panel Kalkulasi Fisika Real-Time */
+    .math-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .math-card {
+      background: rgba(15, 23, 42, 0.85);
+      padding: 6px 8px;
+      border-radius: 7px;
+      border-left: 3px solid #38bdf8;
+    }
+    .math-card.f2 { border-left-color: #34d399; }
+    .math-card.angle { border-left-color: #fbbf24; }
+    .math-card.res {
+      grid-column: span 2;
+      border-left-color: #f43f5e;
+      background: rgba(244, 63, 94, 0.12);
+    }
+    .math-label { font-size: 10px; color: #94a3b8; }
+    .math-val { font-size: 13px; font-weight: 700; color: #f8fafc; margin-top: 1px; }
+
+    .formula-box {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      color: #fbbf24;
+      background: rgba(15, 23, 42, 0.9);
+      padding: 7px 8px;
+      border-radius: 6px;
+      line-height: 1.45;
+    }
+
+    /* ================= AREA KANVAS UTAMA ================= */
+    #main-stage {
+      flex: 1;
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+    }
+    canvas#vecCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    canvas#vecCanvas:active { cursor: grabbing; }
+
+    /* HUD Atas */
+    #top-hud {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .hud-pill span b { color: #fbbf24; }
+
+    /* Kartu Penjelasan Materi Bawah */
+    #physics-feedback {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      right: 200px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      padding: 11px 15px;
+      backdrop-filter: blur(10px);
+      z-index: 10;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.55);
+    }
+    #physics-feedback h3 { font-size: 14px; color: #38bdf8; margin-bottom: 3px; }
+    #physics-feedback p { font-size: 12px; color: #e2e8f0; line-height: 1.42; }
+
+    /* Preview Webcam */
+    #cam-box {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      width: 175px;
+      height: 128px;
+      border-radius: 10px;
+      border: 2px solid #38bdf8;
+      overflow: hidden;
+      background: #000;
+      z-index: 10;
+    }
+    #webcam, #cam_overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    #cam-status {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 10px;
+      color: #38bdf8;
+      text-align: center;
+      padding: 4px;
+      z-index: 2;
+    }
+  </style>
+
+  <!-- MediaPipe Hands -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside id="sidebar">
+    <div class="brand">
+      <h1>📐 Lab Vektor Gaya</h1>
+      <span>Fisika Kelas 10</span>
+    </div>
+
+    <!-- 1. Mode Praktikum -->
+    <div class="section-box">
+      <div class="section-title">1. Mode Praktikum</div>
+      <div class="btn-row">
+        <button class="ui-btn green-active" id="mode-learn" onclick="setMode('learn')">📖 Mode Belajar</button>
+        <button class="ui-btn" id="mode-target" onclick="setMode('target')">🎯 Tantangan Target</button>
+      </div>
+    </div>
+
+    <!-- 2. Metode Penjumlahan Vektor -->
+    <div class="section-box">
+      <div class="section-title">2. Metode Visualisasi</div>
+      <div class="btn-row">
+        <button class="ui-btn active" id="met-para" onclick="setMethod('parallelogram')">📐 Jajargenjang</button>
+        <button class="ui-btn" id="met-poly" onclick="setMethod('polygon')">🔗 Poligon (Segitiga)</button>
+      </div>
+      <div class="btn-row" style="margin-top: 5px;">
+        <button class="ui-btn" id="btn-comp" onclick="toggleComponents()">📊 Komponen Sumbu X & Y: MATI</button>
+      </div>
+    </div>
+
+    <!-- 3. Kasus Khusus Sudut Istimewa -->
+    <div class="section-box">
+      <div class="section-title">3. Uji Kasus Khusus (Preset)</div>
+      <div class="btn-row">
+        <button class="ui-btn" onclick="applyPreset('same')">➡️ Searah (0°)</button>
+        <button class="ui-btn" onclick="applyPreset('perp')">📐 Siku-Siku (90°)</button>
+        <button class="ui-btn" onclick="applyPreset('opp')">↔️ Berlawanan (180°)</button>
+      </div>
+    </div>
+
+    <!-- 4. Data Kalkulasi Real-Time -->
+    <div class="section-box">
+      <div class="section-title">4. Data Pengukuran Vektor</div>
+      <div class="math-grid">
+        <div class="math-card">
+          <div class="math-label">Vektor Gaya 1 (F₁)</div>
+          <div class="math-val" id="val-f1" style="color:#38bdf8;">8.0 N (90°)</div>
+        </div>
+        <div class="math-card f2">
+          <div class="math-label">Vektor Gaya 2 (F₂)</div>
+          <div class="math-val" id="val-f2" style="color:#34d399;">6.0 N (0°)</div>
+        </div>
+        <div class="math-card angle">
+          <div class="math-label">Sudut Apit (α)</div>
+          <div class="math-val" id="val-alpha" style="color:#fbbf24;">90.0°</div>
+        </div>
+        <div class="math-card angle">
+          <div class="math-label">Komponen Resultan</div>
+          <div class="math-val" id="val-comp">Rx: 6.0 | Ry: 8.0</div>
+        </div>
+        <div class="math-card res">
+          <div class="math-label">Besar & Arah Resultan (R = F₁ + F₂)</div>
+          <div class="math-val" id="val-res" style="color:#fb7185; font-size: 14px;">R = 10.0 N (arah 53.1°)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Rumus Fisika -->
+    <div class="section-box">
+      <div class="section-title">5. Persamaan Analitis Vektor</div>
+      <div class="formula-box" id="formula-live">
+        R = √(F₁² + F₂² + 2·F₁·F₂·cos α)<br>
+        R = √(8.0² + 6.0² + 2·8.0·6.0·cos 90°)<br>
+        R = 10.00 Newton
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN STAGE ================= -->
+  <main id="main-stage">
+    <div id="top-hud">
+      <div class="hud-pill">
+        <span id="hud-hand-status">🖐️ Kontrol: <b>Mouse/Touch</b> (Angkat 2 tangan ke kamera untuk kontrol udara)</span>
+        <span id="hud-score" style="display:none;">🎯 Target Tercapai: <b id="score-val">0</b></span>
+      </div>
+      <div class="hud-pill">
+        <button class="ui-btn" style="padding: 4px 10px;" onclick="applyPreset('perp')">🔄 Reset Posisi</button>
+        <button class="ui-btn" id="btn-sound" style="padding: 4px 10px;" onclick="toggleSound()">🔊 Suara</button>
+      </div>
+    </div>
+
+    <canvas id="vecCanvas"></canvas>
+
+    <!-- Kartu Materi Bawah -->
+    <div id="physics-feedback">
+      <h3 id="fb-title">Penjumlahan Dua Vektor Gaya (Metode Jajargenjang)</h3>
+      <p id="fb-desc">Gunakan <b>2 tangan di depan kamera</b> (tangan kiri menggeser ujung <b>F₁ biru</b>, tangan kanan menggeser ujung <b>F₂ hijau</b>) ATAU klik dan seret lingkaran ujung panah dengan mouse/sentuhan layar!</p>
+    </div>
+
+    <!-- Preview Webcam -->
+    <div id="cam-box">
+      <div id="cam-status">Menunggu Kamera...<br>(Mouse/Touch Aktif)</div>
+      <video id="webcam" autoplay playsinline></video>
+      <canvas id="cam_overlay" width="175" height="128"></canvas>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('vecCanvas');
+    const ctx = canvas.getContext('2d');
+    const stage = document.getElementById('main-stage');
+
+    let width = canvas.width = stage.clientWidth;
+    let height = canvas.height = stage.clientHeight;
+
+    // Skala: 25 piksel = 1 Newton (1 kotak grid = 1 Newton)
+    const PIXELS_PER_NEWTON = 26;
+
+    function getOrigin() {
+      return { x: Math.round(width * 0.48), y: Math.round(height * 0.47) };
+    }
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = stage.clientWidth;
+      height = canvas.height = stage.clientHeight;
+    });
+
+    // ==========================================
+    // 1. WEB AUDIO API (EFEK SUARA)
+    // ==========================================
+    let soundEnabled = true;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound').textContent = soundEnabled ? "🔊 Suara" : "🔇 Diam";
+    }
+
+    function playSuccessTone() {
+      if (!soundEnabled) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.08);
+      osc.frequency.setValueAtTime(783.99, now + 0.16);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+      osc.start(now); osc.stop(now + 0.35);
+    }
+
+    // ==========================================
+    // 2. STATE VEKTOR & KONTROL
+    // ==========================================
+    // Koordinat vektor disimpan dalam satuan Newton (rx, ry dalam koordinat Kartesius: +x kanan, +y atas)
+    let vec1 = { x: 0, y: 8 }; // F1 = 8 N ke atas
+    let vec2 = { x: 6, y: 0 }; // F2 = 6 N ke kanan
+
+    let appMode = 'learn';         // 'learn' | 'target'
+    let method = 'parallelogram';  // 'parallelogram' | 'polygon'
+    let showComponents = false;
+
+    let targetPoint = { x: 8, y: 6 }; // Target resultan dalam Newton pada mode tantangan
+    let targetScore = 0;
+    let targetCooldown = false;
+    let particles = [];
+
+    // State dragging mouse/touch
+    let draggedVec = null; // 'v1' | 'v2' | null
+
+    // State tracking 2 tangan dari MediaPipe
+    let hand1Cursor = { x: -100, y: -100, active: false }; // Tangan Kiri -> F1
+    let hand2Cursor = { x: -100, y: -100, active: false }; // Tangan Kanan -> F2
+
+    function setFeedback(title, desc, color = "#38bdf8") {
+      const box = document.getElementById('physics-feedback');
+      document.getElementById('fb-title').textContent = title;
+      document.getElementById('fb-title').style.color = color;
+      document.getElementById('fb-desc').innerHTML = desc;
+      box.style.borderColor = color;
+    }
+
+    function setMode(newMode) {
+      appMode = newMode;
+      document.getElementById('mode-learn').classList.toggle('green-active', appMode === 'learn');
+      document.getElementById('mode-target').classList.toggle('amber-active', appMode === 'target');
+      document.getElementById('hud-score').style.display = appMode === 'target' ? 'inline' : 'none';
+
+      if (appMode === 'target') {
+        targetScore = 0;
+        document.getElementById('score-val').textContent = targetScore;
+        spawnNewTarget();
+        setFeedback(
+          "🎯 Mode Tantangan Target Vektor",
+          "Atur kedua vektor gaya <b>F₁ (biru)</b> dan <b>F₂ (hijau)</b> sehingga ujung panah <b>Resultan R (merah)</b> tepat mengenai pusat lingkaran target kuning!",
+          "#fbbf24"
+        );
+      } else {
+        setFeedback(
+          "📖 Mode Belajar: Penjumlahan Vektor Gaya",
+          "Geser ujung <b>F₁ (biru)</b> dan <b>F₂ (hijau)</b> untuk mengamati perubahan besar resultan <b>R</b>, sudut apit <b>α</b>, dan perhitungannya di panel kiri.",
+          "#38bdf8"
+        );
+      }
+    }
+
+    function setMethod(m) {
+      method = m;
+      document.getElementById('met-para').classList.toggle('active', method === 'parallelogram');
+      document.getElementById('met-poly').classList.toggle('active', method === 'polygon');
+
+      if (method === 'parallelogram') {
+        setFeedback(
+          "📐 Metode Jajargenjang",
+          "Kedua vektor gaya <b>F₁</b> dan <b>F₂</b> bertitik tangkap sama di pusat (0,0). Vektor resultan <b>R</b> merupakan diagonal jajargenjang yang dibentuk oleh keduanya.",
+          "#38bdf8"
+        );
+      } else {
+        setFeedback(
+          "🔗 Metode Poligon (Segitiga Vektor)",
+          "Pangkal vektor <b>F₂</b> dipindahkan tepat ke ujung vektor <b>F₁</b>. Vektor resultan <b>R</b> ditarik langsung dari pangkal <b>F₁</b> menuju ujung <b>F₂</b>.",
+          "#34d399"
+        );
+      }
+    }
+
+    function toggleComponents() {
+      showComponents = !showComponents;
+      const btn = document.getElementById('btn-comp');
+      btn.textContent = showComponents ? "📊 Komponen Sumbu X & Y: AKTIF" : "📊 Komponen Sumbu X & Y: MATI";
+      btn.classList.toggle('active', showComponents);
+    }
+
+    function applyPreset(type) {
+      if (type === 'same') {
+        vec1 = { x: 5, y: 0 };
+        vec2 = { x: 4, y: 0 };
+        setFeedback(
+          "➡️ Kasus Khusus 1: Dua Vektor Searah (α = 0°)",
+          "Karena sudut apit α = 0° (cos 0° = 1), besar resultan mencapai nilai <b>MAKSIMUM</b>: <b>R = F₁ + F₂</b> = 5 + 4 = <b>9.0 N</b>.",
+          "#34d399"
+        );
+      } else if (type === 'perp') {
+        vec1 = { x: 0, y: 8 };
+        vec2 = { x: 6, y: 0 };
+        setFeedback(
+          "📐 Kasus Khusus 2: Dua Vektor Saling Tegak Lurus (α = 90°)",
+          "Karena sudut apit α = 90° (cos 90° = 0), berlaku dalil <b>Pythagoras</b>: <b>R = √(F₁² + F₂²)</b> = √(8² + 6²) = <b>10.0 N</b>.",
+          "#38bdf8"
+        );
+      } else if (type === 'opp') {
+        vec1 = { x: -6, y: 0 };
+        vec2 = { x: 6, y: 0 };
+        setFeedback(
+          "↔️ Kasus Khusus 3: Dua Vektor Berlawanan Arah (α = 180°)",
+          "Karena sudut apit α = 180° (cos 180° = -1), besar resultan mencapai nilai <b>MINIMUM</b>: <b>R = |F₁ - F₂|</b> = |6 - 6| = <b>0.0 N</b> (Benda dalam keadaan setimbang / Hukum I Newton).",
+          "#fbbf24"
+        );
+      }
+    }
+
+    function spawnNewTarget() {
+      // Pastikan target berada dalam jangkauan kanvas (-10 s/d 10 Newton, tidak terlalu dekat 0)
+      let tx = 0, ty = 0;
+      while (Math.hypot(tx, ty) < 4) {
+        tx = Math.floor(Math.random() * 17) - 8;
+        ty = Math.floor(Math.random() * 13) - 6;
+      }
+      targetPoint = { x: tx, y: ty };
+      targetCooldown = false;
+    }
+
+    function spawnBurst(px, py, color) {
+      for (let i = 0; i < 28; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = Math.random() * 5 + 2;
+        particles.push({ x: px, y: py, vx: Math.cos(a) * s, vy: Math.sin(a) * s, alpha: 1, color });
+      }
+    }
+
+    // ==========================================
+    // 3. KALKULASI FISIKA & UPDATE SIDEBAR
+    // ==========================================
+    function updatePhysicsCalculations() {
+      const mag1 = Math.hypot(vec1.x, vec1.y);
+      const mag2 = Math.hypot(vec2.x, vec2.y);
+
+      // Sudut masing-masing vektor terhadap sumbu +X (0..360 derajat)
+      let ang1 = Math.atan2(vec1.y, vec1.x) * (180 / Math.PI);
+      if (ang1 < 0) ang1 += 360;
+      let ang2 = Math.atan2(vec2.y, vec2.x) * (180 / Math.PI);
+      if (ang2 < 0) ang2 += 360;
+
+      // Sudut apit terkecil alpha (0..180 derajat)
+      let alpha = Math.abs(ang1 - ang2);
+      if (alpha > 180) alpha = 360 - alpha;
+      if (mag1 < 0.05 || mag2 < 0.05) alpha = 0;
+
+      // Resultan vektor
+      const resX = vec1.x + vec2.x;
+      const resY = vec1.y + vec2.y;
+      const magR = Math.hypot(resX, resY);
+      let angR = Math.atan2(resY, resX) * (180 / Math.PI);
+      if (angR < 0) angR += 360;
+
+      document.getElementById('val-f1').textContent = `${mag1.toFixed(1)} N (${ang1.toFixed(0)}°)`;
+      document.getElementById('val-f2').textContent = `${mag2.toFixed(1)} N (${ang2.toFixed(0)}°)`;
+      document.getElementById('val-alpha').textContent = `${alpha.toFixed(1)}°`;
+      document.getElementById('val-comp').textContent = `Rx: ${resX.toFixed(1)} | Ry: ${resY.toFixed(1)}`;
+      document.getElementById('val-res').textContent = magR < 0.05
+        ? `R = 0.0 N (Setimbang)`
+        : `R = ${magR.toFixed(1)} N (arah ${angR.toFixed(1)}°)`;
+
+      document.getElementById('formula-live').innerHTML = `
+        R = √(F₁² + F₂² + 2·F₁·F₂·cos α)<br>
+        R = √(${mag1.toFixed(1)}² + ${mag2.toFixed(1)}² + 2·${mag1.toFixed(1)}·${mag2.toFixed(1)}·cos ${alpha.toFixed(0)}°)<br>
+        <b>R = ${magR.toFixed(2)} Newton</b>
+      `;
+
+      // Cek apakah mengenai target pada Mode Tantangan
+      if (appMode === 'target' && !targetCooldown) {
+        const distToTarget = Math.hypot(resX - targetPoint.x, resY - targetPoint.y);
+        if (distToTarget <= 0.45) {
+          targetCooldown = true;
+          targetScore += 100;
+          document.getElementById('score-val').textContent = targetScore;
+          playSuccessTone();
+          const origin = getOrigin();
+          spawnBurst(origin.x + targetPoint.x * PIXELS_PER_NEWTON, origin.y - targetPoint.y * PIXELS_PER_NEWTON, '#fbbf24');
+          setFeedback(
+            `🎉 Tepat Sasaran! (+100 Poin | Total: ${targetScore})`,
+            `Resultan <b>R = ${magR.toFixed(1)} N</b> tepat mencapai koordinat target (${targetPoint.x}, ${targetPoint.y}). Target baru telah muncul!`,
+            "#34d399"
+          );
+          setTimeout(spawnNewTarget, 1100);
+        }
+      }
+    }
+
+    // ==========================================
+    // 4. INPUT MOUSE & SENTUHAN LAYAR (MANUAL)
+    // ==========================================
+    function canvasToNewton(px, py) {
+      const origin = getOrigin();
+      // Snap lembut ke kelipatan 0.5 Newton agar mudah mendapatkan angka bulat saat praktikum
+      const rawX = (px - origin.x) / PIXELS_PER_NEWTON;
+      const rawY = (origin.y - py) / PIXELS_PER_NEWTON;
+      return {
+        x: Math.round(rawX * 2) / 2,
+        y: Math.round(rawY * 2) / 2
+      };
+    }
+
+    function onPointerDown(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      const origin = getOrigin();
+
+      const tip1X = origin.x + vec1.x * PIXELS_PER_NEWTON;
+      const tip1Y = origin.y - vec1.y * PIXELS_PER_NEWTON;
+
+      // Pada metode poligon, ujung F2 berada di (vec1 + vec2)
+      const tip2X = method === 'polygon'
+        ? origin.x + (vec1.x + vec2.x) * PIXELS_PER_NEWTON
+        : origin.x + vec2.x * PIXELS_PER_NEWTON;
+      const tip2Y = method === 'polygon'
+        ? origin.y - (vec1.y + vec2.y) * PIXELS_PER_NEWTON
+        : origin.y - vec2.y * PIXELS_PER_NEWTON;
+
+      if (Math.hypot(px - tip1X, py - tip1Y) < 24) {
+        draggedVec = 'v1';
+      } else if (Math.hypot(px - tip2X, py - tip2Y) < 24) {
+        draggedVec = 'v2';
+      }
+    }
+
+    function onPointerMove(clientX, clientY) {
+      if (!draggedVec) return;
+      const rect = canvas.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      const nCoords = canvasToNewton(px, py);
+
+      // Batasi agar vektor tetap di dalam area layar
+      const clampedX = Math.max(-12, Math.min(12, nCoords.x));
+      const clampedY = Math.max(-9, Math.min(9, nCoords.y));
+
+      if (draggedVec === 'v1') {
+        vec1 = { x: clampedX, y: clampedY };
+      } else if (draggedVec === 'v2') {
+        if (method === 'polygon') {
+          vec2 = { x: clampedX - vec1.x, y: clampedY - vec1.y };
+        } else {
+          vec2 = { x: clampedX, y: clampedY };
+        }
+      }
+    }
+
+    function onPointerUp() { draggedVec = null; }
+
+    canvas.addEventListener('mousedown', e => onPointerDown(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => onPointerMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', onPointerUp);
+
+    canvas.addEventListener('touchstart', e => {
+      e.preventDefault();
+      onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    window.addEventListener('touchmove', e => {
+      if (!draggedVec) return;
+      onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    window.addEventListener('touchend', onPointerUp);
+
+    // ==========================================
+    // 5. MEDIAPIPE HANDS (PELACAKAN 2 TANGAN)
+    // ==========================================
+    const videoElement = document.getElementById('webcam');
+    const camOverlay = document.getElementById('cam_overlay');
+    const camCtx = camOverlay.getContext('2d');
+    const camStatus = document.getElementById('cam-status');
+
+    const hands = new Hands({
+      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+    });
+
+    hands.setOptions({
+      maxNumHands: 2,
+      modelComplexity: 1,
+      minDetectionConfidence: 0.7,
+      minTrackingConfidence: 0.7
+    });
+
+    hands.onResults((results) => {
+      camStatus.style.display = 'none';
+      camCtx.save();
+      camCtx.clearRect(0, 0, camOverlay.width, camOverlay.height);
+
+      hand1Cursor.active = false;
+      hand2Cursor.active = false;
+
+      const hudStatus = document.getElementById('hud-hand-status');
+
+      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0 && !draggedVec) {
+        // Urutkan tangan berdasarkan posisi horizontal di layar (setelah di-mirror: 1 - x)
+        const detectedHands = results.multiHandLandmarks.map(lm => {
+          // Gunakan ujung telunjuk (#8) sebagai titik kendali ujung vektor
+          const screenX = (1 - lm[8].x) * width;
+          const screenY = lm[8].y * height;
+          return { lm, screenX, screenY };
+        }).sort((a, b) => a.screenX - b.screenX);
+
+        // Gambar kerangka tangan di preview kamera
+        detectedHands.forEach((h, idx) => {
+          const col = idx === 0 ? '#38bdf8' : '#34d399';
+          drawConnectors(camCtx, h.lm, HAND_CONNECTIONS, { color: col, lineWidth: 2 });
+          drawLandmarks(camCtx, h.lm, { color: '#ffffff', lineWidth: 1, radius: 2 });
+        });
+
+        if (detectedHands.length >= 2) {
+          // 2 TANGAN AKTIF: Tangan Kiri -> F1, Tangan Kanan -> F2
+          hudStatus.innerHTML = `🖐️🖐️ <b>2 Tangan Terdeteksi!</b> Tangan Kiri = F₁ (Biru) | Tangan Kanan = F₂ (Hijau)`;
+          const leftH = detectedHands[0];
+          const rightH = detectedHands[1];
+
+          hand1Cursor = { x: leftH.screenX, y: leftH.screenY, active: true };
+          hand2Cursor = { x: rightH.screenX, y: rightH.screenY, active: true };
+
+          const n1 = canvasToNewton(leftH.screenX, leftH.screenY);
+          const n2 = canvasToNewton(rightH.screenX, rightH.screenY);
+
+          vec1.x += (Math.max(-12, Math.min(12, n1.x)) - vec1.x) * 0.25;
+          vec1.y += (Math.max(-9, Math.min(9, n1.y)) - vec1.y) * 0.25;
+
+          vec2.x += (Math.max(-12, Math.min(12, n2.x)) - vec2.x) * 0.25;
+          vec2.y += (Math.max(-9, Math.min(9, n2.y)) - vec2.y) * 0.25;
+
+        } else {
+          // 1 TANGAN AKTIF: Mengendalikan F1 (Biru) jika mencubit
+          hudStatus.innerHTML = `🖐️ <b>1 Tangan Terdeteksi:</b> Angkat tangan kedua untuk mengontrol F₂, atau cubit untuk geser F₁`;
+          const h = detectedHands[0];
+          const pinchDist = Math.hypot(h.lm[4].x - h.lm[8].x, h.lm[4].y - h.lm[8].y);
+          hand1Cursor = { x: h.screenX, y: h.screenY, active: true };
+
+          if (pinchDist < 0.06) {
+            const n1 = canvasToNewton(h.screenX, h.screenY);
+            vec1.x += (Math.max(-12, Math.min(12, n1.x)) - vec1.x) * 0.25;
+            vec1.y += (Math.max(-9, Math.min(9, n1.y)) - vec1.y) * 0.25;
+          }
+        }
+      } else if (!draggedVec) {
+        hudStatus.innerHTML = `🖐️ Kontrol: <b>Mouse/Touch</b> (Angkat 2 tangan ke kamera untuk kontrol udara)`;
+      }
+      camCtx.restore();
+    });
+
+    const cameraUtils = new Camera(videoElement, {
+      onFrame: async () => { await hands.send({ image: videoElement }); },
+      width: 640, height: 480
+    });
+    cameraUtils.start();
+
+    // ==========================================
+    // 6. FUNGSI GAMBAR PANAH VEKTOR & GRID KARTESIUS
+    // ==========================================
+    function drawArrow(fromX, fromY, toX, toY, color, lineWidth = 4, label = "", showHandle = false) {
+      const dx = toX - fromX;
+      const dy = toY - fromY;
+      const len = Math.hypot(dx, dy);
+      if (len < 3) return;
+
+      const angle = Math.atan2(dy, dx);
+      const headLen = 14;
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lineWidth;
+
+      // Batang panah
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX - Math.cos(angle) * (headLen * 0.6), toY - Math.sin(angle) * (headLen * 0.6));
+      ctx.stroke();
+
+      // Kepala segitiga panah
+      ctx.beginPath();
+      ctx.moveTo(toX, toY);
+      ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      // Lingkaran pegangan ujung vektor (untuk drag mouse/touch)
+      if (showHandle) {
+        ctx.beginPath();
+        ctx.arc(toX, toY, 10, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      }
+
+      // Label teks vektor
+      if (label) {
+        ctx.fillStyle = color;
+        ctx.font = 'bold 13px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, toX + Math.cos(angle) * 22, toY + Math.sin(angle) * 22);
+      }
+      ctx.restore();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+      updatePhysicsCalculations();
+
+      const origin = getOrigin();
+
+      // 1. Gambar Grid Koordinat Kartesius (1 kotak = 1 Newton)
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = origin.x % PIXELS_PER_NEWTON; x < width; x += PIXELS_PER_NEWTON) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+      }
+      for (let y = origin.y % PIXELS_PER_NEWTON; y < height; y += PIXELS_PER_NEWTON) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
+
+      // Sumbu Utama X dan Y
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, origin.y); ctx.lineTo(width, origin.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(origin.x, 0); ctx.lineTo(origin.x, height); ctx.stroke();
+
+      // Label Angka Skala pada Sumbu
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.6)';
+      ctx.font = '10px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      for (let n = -12; n <= 12; n += 2) {
+        if (n === 0) continue;
+        ctx.fillText(n, origin.x + n * PIXELS_PER_NEWTON, origin.y + 14);
+      }
+      for (let n = -8; n <= 8; n += 2) {
+        if (n === 0) continue;
+        ctx.fillText(n, origin.x - 14, origin.y - n * PIXELS_PER_NEWTON + 3);
+      }
+
+      // Koordinat Piksel Ujung Vektor
+      const p1 = { x: origin.x + vec1.x * PIXELS_PER_NEWTON, y: origin.y - vec1.y * PIXELS_PER_NEWTON };
+      const p2 = { x: origin.x + vec2.x * PIXELS_PER_NEWTON, y: origin.y - vec2.y * PIXELS_PER_NEWTON };
+      const pR = { x: origin.x + (vec1.x + vec2.x) * PIXELS_PER_NEWTON, y: origin.y - (vec1.y + vec2.y) * PIXELS_PER_NEWTON };
+
+      // 2. Gambar Target (jika Mode Tantangan aktif)
+      if (appMode === 'target') {
+        const tx = origin.x + targetPoint.x * PIXELS_PER_NEWTON;
+        const ty = origin.y - targetPoint.y * PIXELS_PER_NEWTON;
+
+        ctx.beginPath();
+        ctx.arc(tx, ty, 18, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.2)';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(tx, ty, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 11.5px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🎯 Target (${targetPoint.x}, ${targetPoint.y})`, tx, ty - 24);
+      }
+
+      // 3. Gambar Busur Sudut Apit (Alpha) di Pusat Koordinat
+      const mag1 = Math.hypot(vec1.x, vec1.y);
+      const mag2 = Math.hypot(vec2.x, vec2.y);
+      if (mag1 > 0.5 && mag2 > 0.5 && method === 'parallelogram') {
+        const a1 = Math.atan2(-vec1.y, vec1.x);
+        const a2 = Math.atan2(-vec2.y, vec2.x);
+        let diff = a2 - a1;
+        while (diff <= -Math.PI) diff += Math.PI * 2;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+
+        ctx.beginPath();
+        ctx.arc(origin.x, origin.y, 34, a1, a1 + diff, diff < 0);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // 4. Gambar Proyeksi Metode (Jajargenjang vs Poligon)
+      if (method === 'parallelogram') {
+        // Garis putus-putus pembentuk jajargenjang
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(pR.x, pR.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(p2.x, p2.y); ctx.lineTo(pR.x, pR.y); ctx.stroke();
+        ctx.restore();
+
+        // Vektor F1 & F2 dari pusat (0,0)
+        drawArrow(origin.x, origin.y, p1.x, p1.y, '#38bdf8', 4, `F₁ (${mag1.toFixed(1)} N)`, true);
+        drawArrow(origin.x, origin.y, p2.x, p2.y, '#34d399', 4, `F₂ (${mag2.toFixed(1)} N)`, true);
+      } else {
+        // Metode Poligon: F1 dari (0,0), F2 dilanjutkan dari ujung F1 ke pR
+        drawArrow(origin.x, origin.y, p1.x, p1.y, '#38bdf8', 4, `F₁ (${mag1.toFixed(1)} N)`, true);
+        drawArrow(p1.x, p1.y, pR.x, pR.y, '#34d399', 4, `F₂ (${mag2.toFixed(1)} N)`, true);
+      }
+
+      // 5. Gambar Proyeksi Komponen Sumbu X & Y dari Resultan (jika diaktifkan)
+      if (showComponents) {
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(pR.x, pR.y); ctx.lineTo(pR.x, origin.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pR.x, pR.y); ctx.lineTo(origin.x, pR.y); ctx.stroke();
+        ctx.restore();
+
+        drawArrow(origin.x, origin.y, pR.x, origin.y, '#fb7185', 2.5, `Rx`);
+        drawArrow(origin.x, origin.y, origin.x, pR.y, '#fb7185', 2.5, `Ry`);
+      }
+
+      // 6. Gambar Vektor Resultan R (Merah Terang)
+      const magR = Math.hypot(vec1.x + vec2.x, vec1.y + vec2.y);
+      drawArrow(origin.x, origin.y, pR.x, pR.y, '#f43f5e', 4.5, `R = ${magR.toFixed(1)} N`, false);
+
+      // Titik Pangkal (0,0)
+      ctx.beginPath();
+      ctx.arc(origin.x, origin.y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      // 7. Partikel Efek Target Tercapai
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
+        if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = p.color; ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // 8. Kursor Visual Tangan 1 & Tangan 2
+      if (hand1Cursor.active) {
+        ctx.beginPath(); ctx.arc(hand1Cursor.x, hand1Cursor.y, 14, 0, Math.PI * 2);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
+      }
+      if (hand2Cursor.active) {
+        ctx.beginPath(); ctx.arc(hand2Cursor.x, hand2Cursor.y, 14, 0, Math.PI * 2);
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3; ctx.stroke();
+      }
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+</body>
+</html>
